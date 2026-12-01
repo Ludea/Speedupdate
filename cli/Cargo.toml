@@ -4,7 +4,6 @@ version = "0.10.22"
 authors = ["Vincent Rouillé <vincent@speedy37.fr>"]
 license = "MIT"
 edition = "2021"
-homepage = "https://github.com/speedy37/speedupdate-rs/"
 repository = "https://github.com/speedy37/speedupdate-rs/"
 description = """
 cli tool to manage repository (set current version, add version, ...)
