@@ -9,9 +9,7 @@ default = ["brotli", "lzma", "vcdiff", "zstd", "ue4pak"]
 lzma = ["lzma-rust2"]
 
 [dependencies]
-async-stream = "0.3.5"
 async-trait = "0.1.42"
-base64 = "0.23"
 byte-unit = "5.1.4"
 bytes = "1.0"
 futures = "0.3"
