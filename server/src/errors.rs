@@ -3,6 +3,7 @@ pub enum SpeedupdateServerError {
     InvalidContentLength(String),
     MissingFileName,
     MissingVersion(String),
+    InvalidPluginUpload(String),
     RepositoryNotFound,
     Io(std::io::Error),
     Multipart(axum::extract::multipart::MultipartError),
@@ -16,6 +17,7 @@ impl SpeedupdateServerError {
             | SpeedupdateServerError::InvalidContentLength(_)
             | SpeedupdateServerError::MissingFileName
             | SpeedupdateServerError::MissingVersion(_)
+            | SpeedupdateServerError::InvalidPluginUpload(_)
             | SpeedupdateServerError::RepositoryNotFound
             | SpeedupdateServerError::Multipart(_) => http::StatusCode::BAD_REQUEST,
             SpeedupdateServerError::Io(_) | SpeedupdateServerError::Zip(_) => {
@@ -39,6 +41,9 @@ impl std::fmt::Display for SpeedupdateServerError {
             }
             SpeedupdateServerError::MissingVersion(name) => {
                 write!(f, "Cannot extract version from filename: {}", name)
+            }
+            SpeedupdateServerError::InvalidPluginUpload(reason) => {
+                write!(f, "Invalid plugin upload: {}", reason)
             }
             SpeedupdateServerError::RepositoryNotFound => write!(f, "No repository found"),
             SpeedupdateServerError::Io(e) => write!(f, "IO error: {}", e),

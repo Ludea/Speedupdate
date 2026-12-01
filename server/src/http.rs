@@ -364,7 +364,8 @@ async fn upload_plugin_files(
     total_size: usize,
     upload_dir: &Path,
 ) -> Result<(), SpeedupdateServerError> {
-    let mut uploaded = HashSet::new();
+    let mut archives = HashSet::new();
+    let mut signatures = HashSet::new();
 
     while let Some(mut field) = multipart.next_field().await? {
         let file_name =
@@ -376,9 +377,9 @@ async fn upload_plugin_files(
             return Err(SpeedupdateServerError::MissingFileName);
         }
 
-        let extension = path.extension().and_then(|ext| ext.to_str());
+        let extension = path.extension().and_then(|ext| ext.to_str()).map(str::to_owned);
 
-        if !matches!(extension, Some("zip" | "minisig")) {
+        if !matches!(extension.as_deref(), Some("zip" | "minisig")) {
             return Err(SpeedupdateServerError::MissingFileName);
         }
 
@@ -388,16 +389,34 @@ async fn upload_plugin_files(
 
         tracing::info!("Plugin file uploaded: {}", file_name);
 
-        uploaded.insert(file_name);
+        if extension.as_deref() == Some("zip") {
+            archives.insert(file_name);
+        } else {
+            signatures.insert(file_name);
+        }
     }
 
-    for file in &uploaded {
-        if file.ends_with(".zip") {
-            let signature = format!("{file}.minisig");
+    if archives.is_empty() {
+        return Err(SpeedupdateServerError::InvalidPluginUpload(
+            "an archive and its .minisig signature must be uploaded together".to_string(),
+        ));
+    }
 
-            if !uploaded.contains(&signature) {
-                tracing::warn!("Missing signature for plugin: {file}");
-            }
+    for archive in &archives {
+        let signature = format!("{archive}.minisig");
+        if !signatures.contains(&signature) {
+            return Err(SpeedupdateServerError::InvalidPluginUpload(format!(
+                "missing signature {signature}"
+            )));
+        }
+    }
+
+    for signature in &signatures {
+        let archive = signature.strip_suffix(".minisig").unwrap_or_default();
+        if !archives.contains(archive) {
+            return Err(SpeedupdateServerError::InvalidPluginUpload(format!(
+                "signature {signature} has no matching archive"
+            )));
         }
     }
 
