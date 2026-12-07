@@ -12,8 +12,8 @@ Speedupdate api
 axum = { version = "0.8", features = ["multipart"] }
 base64 = "0.23"
 futures = { version = "0.3", default-features = false }
-metrics = "0.24"
-metrics-exporter-prometheus = "0.18"
+metrics = "0.25"
+metrics-exporter-prometheus = "0.19"
 prost = "0.14.0"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
