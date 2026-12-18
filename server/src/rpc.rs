@@ -644,33 +644,16 @@ fn repo_state(
 
     let available_packages = repo.available_packages(options.build_path)?;
 
-    // Binaries are stored as {repo}/{upload_path}/{version}/{platform}/
-    // Walk all version subdirectories and collect files for the current platform.
     let mut available_binaries = Vec::new();
-    let binaries_root = Path::new(&repo_path).join(&options.upload_path);
+    let binaries_path = Path::new(&repo_path).join(&options.upload_path).join(platform);
 
-    if binaries_root.exists() {
-        for version_entry in fs::read_dir(&binaries_root)? {
-            let version_entry = version_entry?;
-            let version_path = version_entry.path();
+    if binaries_path.exists() {
+        for entry in fs::read_dir(&binaries_path)? {
+            let entry = entry?;
+            let path = entry.path();
 
-            if !version_path.is_dir() {
-                continue;
-            }
-
-            let platform_binaries = version_path.join(platform);
-            if !platform_binaries.exists() {
-                continue;
-            }
-
-            for file_entry in fs::read_dir(&platform_binaries)? {
-                let file_entry = file_entry?;
-                let path = file_entry.path();
-
-                if path.is_file() {
-                    let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
-                        continue;
-                    };
+            if path.is_file() {
+                if let Some(name) = path.file_name().and_then(|n| n.to_str()) {
                     available_binaries.push(name.to_string());
                 }
             }
